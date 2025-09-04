@@ -45,4 +45,49 @@ if (process.env.NODE_ENV === 'production' && process.env.DATABASE_URL) {
   });
 }
 
+{
+  indexes: [
+    { fields: ['category'] },  // Fast category filtering
+    { fields: ['isPinned'] },  // Fast pinned note queries
+    { fields: ['userId'] },    // Fast user-specific queries
+    { fields: ['createdAt'] }, // Fast date-based sorting
+  ]
+}
+
+// ✅ Good: Limit returned fields when not needed
+const notes = await Note.findAll({
+  attributes: ['id', 'title', 'category'], // Only get needed fields
+  where: { userId: req.user.id },
+});
+
+// ✅ Good: Use pagination to limit data transfer
+const notes = await Note.findAndCountAll({
+  limit: parseInt(limit),
+  offset: parseInt(offset),
+});
+
+// ✅ Good: Consistent error handling
+const handleAsyncRoute = (fn) => (req, res, next) => {
+  Promise.resolve(fn(req, res, next)).catch(next);
+};
+
+// Usage
+router.get('/notes', handleAsyncRoute(getAllNotes));
+
+// ✅ Good: Security middleware configuration
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+    },
+  },
+  hsts: {
+    maxAge: 31536000,
+    includeSubDomains: true,
+    preload: true,
+  },
+}));
+
+
 module.exports = { sequelize };

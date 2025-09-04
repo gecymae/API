@@ -8,7 +8,7 @@
     "dev": "nodemon src/server.js",
     "test": "jest",
     "test:watch": "jest --watch",
-    "seed": "node scripts/seed.js",
+    "seed": "node script/seed.js",
     "db:reset": "npm run seed"
   },
   "keywords": [],
